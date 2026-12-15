@@ -1,0 +1,5 @@
+data/
+All_Participants.xlsx
+*.xlsx
+__pycache__/
+.env
