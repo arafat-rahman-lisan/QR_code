@@ -1,7 +1,5 @@
-window.gateRequest=async function(action,body={}) {
- const url=window.GATE_API_URL;
- if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url||'')) throw Error('Organizer: connect the Google Sheets backend first.');
- const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...body}),redirect:'follow',credentials:'omit'});
- if(!r.ok)throw Error('Server unavailable. Please try again.');
- const d=await r.json();if(!d.ok){const e=Error(d.error||'Request failed');e.code=d.code;throw e;}return d;
-};
+const gatePages=location.hostname==='arafat-rahman-lisan.github.io';
+function cleanGateServer(v){try{const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')return '';return u.origin;}catch{return '';}}
+window.gateServer=()=>gatePages?cleanGateServer(new URLSearchParams(location.search).get('server')||sessionStorage.getItem('gateServer')||window.GATE_SERVER_URL||''):location.origin;
+window.gateRequest=async function(action,body={}){const base=gateServer();if(!base)throw Error('Connect the organizer server first.');const r=await fetch(base+'/api',{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...body}),credentials:'omit'});if(!r.ok)throw Error('Server unavailable. Please try again.');const d=await r.json();if(!d.ok){const e=Error(d.error||'Request failed');e.code=d.code;throw e;}return d;};
+window.gateParticipantUrl=()=>{const u=new URL('./',location.href);if(gatePages)u.searchParams.set('server',gateServer());return u.href;};

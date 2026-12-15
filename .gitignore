@@ -1,5 +1,5 @@
 data/
 All_Participants.xlsx
 *.xlsx
-__pycache__/
+node_modules/
 .env

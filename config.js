@@ -1,2 +1,2 @@
-// Set the deployed Google Apps Script /exec URL here. This URL is public, not a password.
-window.GATE_API_URL = "";
+// Optional stable HTTPS backend URL (without /api). Leave blank for one-time connection on volunteer page.
+window.GATE_SERVER_URL = "";

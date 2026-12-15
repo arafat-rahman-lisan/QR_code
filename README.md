@@ -1,13 +1,13 @@
-# Quiz Mania 2.0 — JavaScript online gate
+# Quiz Mania 2.0 — JSON / TXT edition
 
-GitHub Pages hosts the mobile UI. Google Apps Script (JavaScript) runs on Google's servers and stores arrival serials in a private Google Sheet. Do not publish the participant roster, spreadsheet ID, access PIN, or email addresses in this repository.
+No Python, Google Sheets, Firebase, Supabase or database account. The front end is HTML/CSS/JS and a single Node.js process reads/writes private files. GitHub Pages is static and cannot write to JSON/TXT, so the Node process must remain running. Do not deploy multiple server instances using the same file.
 
-## One-time activation
+## Start
+1. Install Node.js LTS. Download/clone this repository. Copy the data/participants.json from your earlier Quiz_Mania_Simple_Full.zip into the data folder (array of {student_id,name}).
+2. Double-click START.bat (or run node server.js). No npm install. On the PC open http://localhost:8000/volunteer.html. Same-Wi-Fi phones can use the printed LAN address. PIN defaults to 001.
+3. For a temporary public test, install cloudflared (winget install --id Cloudflare.cloudflared), open a fresh terminal if needed, then run PUBLIC_LINK.bat while Node is running. Copy the HTTPS trycloudflare.com URL. Keep both windows open.
+4. On the GitHub Pages volunteer page, enter the HTTPS server URL in the connection field and press Connect, then enter 001. QR contains the GitHub Pages participant URL with the shared server URL. Every phone connects to the same server. You can alternatively open the tunnel's own /volunteer.html directly. Quick Tunnel URLs change after restart and have no uptime guarantee; use a stable HTTPS host for reliable production.
+5. QR is generated via the QRServer public service using only the participant page URL; Excel uses the SheetJS CDN. Excel refreshes when visible and downloads XLSX. Internet required for these two libraries/services. If QR doesn't load, share the displayed URL.
+6. Check-in saves data/arrivals.json atomically and regenerates data/arrivals.txt (tab-separated). JSON is authoritative; if TXT write fails it is rebuilt at next startup. Copy both files for backup after the event; do not edit them while running. Blank names and malformed IDs excluded until corrected.
 
-1. Upload your existing All_Participants.xlsx to Google Drive, open with Google Sheets, then File > Save as Google Sheets. Keep the spreadsheet private. Its tab must be named Participants; columns A:C must be Student ID, Name, Email. Blank names and malformed IDs are excluded until corrected. Do not edit serials while check-ins are running.
-2. In the spreadsheet, Extensions > Apps Script. Replace Code.gs with the contents of apps-script/Code.gs in this repo.
-3. In Apps Script Project Settings > Script properties, add VOLUNTEER_PIN and set it to your chosen three-digit code. Run setup once from the editor and authorize it. Setup adds Serial and Arrival Time columns.
-4. Deploy > New deployment > Web app. Execute as Me, access Anyone. Copy the deployed /exec URL. Do not use /dev. If your organization blocks anonymous web apps, use a suitable account.
-5. Edit config.js in GitHub, paste the /exec URL between the quotes, commit to main. GitHub Pages rebuilds. Verify from an incognito browser and two phones before the event.
-
-Volunteer: volunteer.html. PIN is checked on the server. The QR tab generates the public participant URL. Excel shows all eligible names, masked IDs, serials and status, refreshes every 5 seconds when visible, and downloads a real XLSX. Participant: index.html; enter Name and ID; valid submissions get the next serial, duplicates get the same serial. Apps Script LockService serializes writes. Names/IDs must match normalized roster entries. No email is returned by the API. A short shared PIN is weak security; only use for this event, share it privately and disable the web app afterwards. A shared login attempt limit can temporarily block legitimate logins after repeated wrong codes. Name and ID matching is not proof of physical presence. Apps Script quotas apply. Test anonymous CORS and real-device synchronization after deploying. No Python required.
+The data folder is ignored by Git and never served by the HTTP server. The PIN 001 is deliberately weak; keep the temporary URL limited to event attendees, avoid exposing private data, and stop the tunnel when finished. Volunteer table masks IDs and does not return emails. Login attempts are globally limited (can temporarily block volunteers); PIN alone is not strong public authentication. Name/ID matching cannot prove physical presence. No fake localStorage attendance or browser-only counters.
